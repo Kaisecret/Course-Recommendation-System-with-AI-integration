@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional ERD Diagram</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTML2Canvas for exporting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f3f4f6; /* gray-50 */
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #111827; /* gray-900 */
+        }
+        
+        #canvas-container {
+            cursor: move; /* Fallback */
+            cursor: grab;
+        }
+        
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .dot-grid {
+            background-image: radial-gradient(#000 2px, transparent 2px);
+            background-size: 40px 40px;
+        }
+
+        /* Hide scrollbars but keep functionality if needed */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toolbar -->
+    <div class="absolute top-6 right-6 z-50 flex gap-2 bg-white/90 backdrop-blur shadow-xl border border-gray-200 p-3 rounded-2xl scale-110 origin-top-right">
+        <button onclick="handleZoom(0.1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-700" title="Zoom In">
+            <i data-lucide="zoom-in" width="24" height="24"></i>
+        </button>
+        <button onclick="handleZoom(-0.1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-700" title="Zoom Out">
+            <i data-lucide="zoom-out" width="24" height="24"></i>
+        </button>
+        <button onclick="resetView()" class="p-2 hover:bg-gray-100 rounded-lg text-gray-700" title="Reset View">
+            <i data-lucide="rotate-ccw" width="24" height="24"></i>
+        </button>
+        <div class="w-px bg-gray-300 mx-2"></div>
+        <button onclick="saveAsPng()" class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold shadow-md">
+            <i data-lucide="download" width="20" height="20"></i>
+            <span>Save HD PNG</span>
+        </button>
+    </div>
+
+    <!-- Legend -->
+    <div class="absolute bottom-8 right-8 z-50 bg-white/95 backdrop-blur shadow-2xl border border-gray-300 p-6 rounded-2xl pointer-events-none select-none">
+        <h3 class="font-bold text-gray-900 text-4xl mb-4">Legend</h3>
+        <div class="space-y-4 text-lg">
+            <div class="flex items-center gap-3">
+                <span class="font-bold text-amber-700 bg-amber-100 border border-amber-200 px-2 py-1 rounded text-sm w-10 text-center">PK</span>
+                <span class="text-gray-700">Primary Key</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="font-bold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-1 rounded text-sm w-10 text-center">FK</span>
+                <span class="text-gray-700">Foreign Key</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="w-10 flex justify-center">
+                    <div class="w-full h-1 bg-slate-500 rounded-full"></div> 
+                </div>
+                <span class="text-gray-700">Relationship</span>
+            </div>
+        </div>
+    </div>
+      
+    <!-- Help Text -->
+    <div class="absolute top-6 left-6 z-40 pointer-events-none opacity-60">
+        <div class="flex items-center gap-3 text-gray-600 text-lg bg-white/70 backdrop-blur px-5 py-3 rounded-full shadow-sm">
+            <i data-lucide="move" width="20" height="20"></i>
+            <span class="font-semibold">Drag to pan</span>
+        </div>
+    </div>
+
+    <!-- Canvas Area -->
+    <div id="viewport" class="h-screen w-screen overflow-hidden bg-slate-50 relative">
+        <div id="canvas-container" class="relative origin-top-left transition-transform duration-100 ease-linear">
+            <!-- Capture Target -->
+            <div id="capture-target" class="relative bg-white origin-top-left shadow-2xl">
+                <!-- Dot Grid Pattern -->
+                <div class="dot-grid absolute inset-0 pointer-events-none opacity-[0.05]"></div>
+                
+                <!-- SVG Layer for Connections -->
+                <svg id="connections-layer" class="absolute top-0 left-0 w-full h-full pointer-events-none z-0 overflow-visible"></svg>
+                
+                <!-- Entity Boxes Layer -->
+                <div id="entities-layer" class="relative z-10 w-full h-full pointer-events-none">
+                    <!-- Entities will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const ENTITIES = [
+          // --- GROUP 1: Core User & Auth (Blue) ---
+          {
+            id: 'user',
+            title: 'USER',
+            x: 100,
+            y: 100,
+            width: 550,
+            color: 'blue',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'email', type: 'string' },
+              { name: 'password_hash', type: 'string' },
+              { name: 'role', type: 'enum' },
+              { name: 'is_email_verified', type: 'boolean' },
+              { name: 'created_at', type: 'datetime' },
+              { name: 'last_login_at', type: 'datetime' },
+            ],
+          },
+          {
+            id: 'oauth_identity',
+            title: 'OAUTH_IDENTITY',
+            x: 100,
+            y: 900,
+            width: 550,
+            color: 'blue',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'user_id', type: 'uuid', isFk: true },
+              { name: 'provider', type: 'enum' },
+              { name: 'provider_user_id', type: 'string' },
+              { name: 'linked_at', type: 'datetime' },
+            ],
+          },
+          {
+            id: 'email_verification',
+            title: 'EMAIL_VERIFICATION',
+            x: 100,
+            y: 1400,
+            width: 550,
+            color: 'blue',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'user_id', type: 'uuid', isFk: true },
+              { name: 'token', type: 'string' },
+              { name: 'expires_at', type: 'datetime' },
+              { name: 'verified_at', type: 'datetime' },
+            ],
+          },
+
+          // --- GROUP 2: Profiles (Indigo) ---
+          {
+            id: 'teacher_profile',
+            title: 'TEACHER_PROFILE',
+            x: 900,
+            y: 100,
+            width: 550,
+            color: 'indigo',
+            fields: [
+              { name: 'user_id', type: 'uuid', isPk: true, isFk: true },
+              { name: 'display_name', type: 'string' },
+              { name: 'profile_photo_url', type: 'string' },
+            ],
+          },
+          {
+            id: 'student_profile',
+            title: 'STUDENT_PROFILE',
+            x: 900,
+            y: 1800,
+            width: 550,
+            color: 'indigo',
+            fields: [
+              { name: 'user_id', type: 'uuid', isPk: true, isFk: true },
+              { name: 'display_name', type: 'string' },
+              { name: 'student_no', type: 'string' },
+            ],
+          },
+
+          // --- GROUP 3: Class Management (Emerald) ---
+          {
+            id: 'class_section',
+            title: 'CLASS_SECTION',
+            x: 1700,
+            y: 100,
+            width: 580,
+            color: 'emerald',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'teacher_id', type: 'uuid', isFk: true },
+              { name: 'code', type: 'string' },
+              { name: 'section_name', type: 'string' },
+              { name: 'term', type: 'string' },
+              { name: 'created_at', type: 'datetime' },
+            ],
+          },
+          {
+            id: 'invitation',
+            title: 'INVITATION',
+            x: 1700,
+            y: 900,
+            width: 580,
+            color: 'emerald',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'class_id', type: 'uuid', isFk: true },
+              { name: 'teacher_id', type: 'uuid', isFk: true },
+              { name: 'invite_email', type: 'string' },
+              { name: 'token', type: 'string' },
+              { name: 'status', type: 'enum' },
+              { name: 'sent_at', type: 'datetime' },
+              { name: 'accepted_by_user_id', type: 'uuid', isFk: true },
+              { name: 'accepted_at', type: 'datetime' },
+            ],
+          },
+          {
+            id: 'enrollment',
+            title: 'ENROLLMENT',
+            x: 1700,
+            y: 1800,
+            width: 580,
+            color: 'emerald',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'class_id', type: 'uuid', isFk: true },
+              { name: 'student_id', type: 'uuid', isFk: true },
+              { name: 'status', type: 'enum' },
+              { name: 'joined_at', type: 'datetime' },
+            ],
+          },
+
+          // --- GROUP 4: Assignments & Materials (Amber/Rose) ---
+          {
+            id: 'learning_material',
+            title: 'LEARNING_MATERIAL',
+            x: 2500,
+            y: 100,
+            width: 600,
+            color: 'emerald',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'class_id', type: 'uuid', isFk: true },
+              { name: 'teacher_id', type: 'uuid', isFk: true },
+              { name: 'title', type: 'string' },
+              { name: 'file_url', type: 'string' },
+              { name: 'uploaded_at', type: 'datetime' },
+            ],
+          },
+          {
+            id: 'assignment',
+            title: 'ASSIGNMENT',
+            x: 2500,
+            y: 700,
+            width: 600,
+            color: 'amber',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'class_id', type: 'uuid', isFk: true },
+              { name: 'title', type: 'string' },
+              { name: 'description', type: 'text' },
+              { name: 'due_at', type: 'datetime' },
+              { name: 'created_at', type: 'datetime' },
+            ],
+          },
+          {
+            id: 'submission',
+            title: 'SUBMISSION',
+            x: 2500,
+            y: 1800,
+            width: 600,
+            color: 'rose',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'assignment_id', type: 'uuid', isFk: true },
+              { name: 'student_id', type: 'uuid', isFk: true },
+              { name: 'submitted_at', type: 'datetime' },
+              { name: 'status', type: 'enum' },
+              { name: 'code_text', type: 'text' },
+              { name: 'score', type: 'float' },
+              { name: 'teacher_comment', type: 'text' },
+            ],
+          },
+          {
+            id: 'ai_check_result',
+            title: 'AI_CHECK_RESULT',
+            x: 2500,
+            y: 2800,
+            width: 600,
+            color: 'rose',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'submission_id', type: 'uuid', isFk: true },
+              { name: 'compile_status', type: 'enum' },
+              { name: 'errors_json', type: 'json' },
+              { name: 'ai_generated_flag', type: 'boolean' },
+              { name: 'similarity_score', type: 'float' },
+              { name: 'output_csharp_code', type: 'text' },
+              { name: 'created_at', type: 'datetime' },
+            ],
+          },
+
+          // --- GROUP 5: Similarity (Purple) ---
+          {
+            id: 'similarity_run',
+            title: 'SIMILARITY_RUN',
+            x: 3350,
+            y: 700,
+            width: 550,
+            color: 'purple',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'assignment_id', type: 'uuid', isFk: true },
+              { name: 'class_id', type: 'uuid', isFk: true },
+              { name: 'triggered_by_teacher_id', type: 'uuid', isFk: true },
+              { name: 'run_at', type: 'datetime' },
+            ],
+          },
+          {
+            id: 'similarity_pair',
+            title: 'SIMILARITY_PAIR',
+            x: 3350,
+            y: 1200,
+            width: 550,
+            color: 'purple',
+            fields: [
+              { name: 'id', type: 'uuid', isPk: true },
+              { name: 'run_id', type: 'uuid', isFk: true },
+              { name: 'submission_a_id', type: 'uuid', isFk: true },
+              { name: 'submission_b_id', type: 'uuid', isFk: true },
+              { name: 'similarity_percent', type: 'float' },
+            ],
+          },
+        ];
+
+        const RELATIONSHIPS = [
+          { from: 'user', to: 'oauth_identity' },
+          { from: 'user', to: 'email_verification' },
+          { from: 'user', to: 'teacher_profile' },
+          { from: 'user', to: 'student_profile' },
+          { from: 'teacher_profile', to: 'class_section' },
+          { from: 'class_section', to: 'enrollment' },
+          { from: 'student_profile', to: 'enrollment' },
+          { from: 'class_section', to: 'invitation' },
+          { from: 'teacher_profile', to: 'invitation' },
+          { from: 'user', to: 'invitation' },
+          { from: 'class_section', to: 'learning_material' },
+          { from: 'class_section', to: 'assignment' },
+          { from: 'assignment', to: 'submission' },
+          { from: 'student_profile', to: 'submission' },
+          { from: 'submission', to: 'ai_check_result' },
+          { from: 'assignment', to: 'similarity_run' },
+          { from: 'similarity_run', to: 'similarity_pair' },
+          { from: 'submission', to: 'similarity_pair' },
+        ];
+
+        // --- CONSTANTS ---
+        const CANVAS_WIDTH = 6000;
+        const CANVAS_HEIGHT = 5000;
+
+        // 🔥 This makes the SAVED PNG look bigger (boxes + fonts), like your reference
+        const EXPORT_ELEMENT_SCALE = 2.2; // increase to 2.5/3 if you want even bigger
+        const EXPORT_PADDING = 200;       // white space around diagram in saved image
+
+        // --- STATE ---
+        let state = {
+            scale: 0.4,
+            panX: 0,
+            panY: 0,
+            isDragging: false,
+            dragStartX: 0,
+            dragStartY: 0,
+
+            // Entity dragging
+            isEntityDragging: false,
+            draggedEntityId: null,
+            entityDragStartClientX: 0,
+            entityDragStartClientY: 0,
+            entityStartX: 0,
+            entityStartY: 0,
+        };
+
+        // --- COLOR MAP ---
+        const colorMap = {
+            blue:    { border: 'border-blue-600',    bg: 'bg-white', text: 'text-blue-900',    headerBg: 'bg-blue-50',    borderRing: 'ring-blue-200' },
+            indigo:  { border: 'border-indigo-600',  bg: 'bg-white', text: 'text-indigo-900',  headerBg: 'bg-indigo-50',  borderRing: 'ring-indigo-200' },
+            emerald: { border: 'border-emerald-600', bg: 'bg-white', text: 'text-emerald-900', headerBg: 'bg-emerald-50', borderRing: 'ring-emerald-200' },
+            amber:   { border: 'border-amber-600',   bg: 'bg-white', text: 'text-amber-900',   headerBg: 'bg-amber-50',   borderRing: 'ring-amber-200' },
+            rose:    { border: 'border-rose-600',    bg: 'bg-white', text: 'text-rose-900',    headerBg: 'bg-rose-50',    borderRing: 'ring-rose-200' },
+            purple:  { border: 'border-purple-600',  bg: 'bg-white', text: 'text-purple-900',  headerBg: 'bg-purple-50',  borderRing: 'ring-purple-200' },
+            gray:    { border: 'border-gray-600',    bg: 'bg-white', text: 'text-gray-900',    headerBg: 'bg-gray-50',    borderRing: 'ring-gray-200' },
+        };
+
+        // --- DOM ELEMENTS ---
+        const container = document.getElementById('canvas-container');
+        const captureTarget = document.getElementById('capture-target');
+        const entitiesLayer = document.getElementById('entities-layer');
+        const connectionsLayer = document.getElementById('connections-layer');
+        const viewport = document.getElementById('viewport');
+
+        // --- INITIALIZATION ---
+        function init() {
+            captureTarget.style.width = `${CANVAS_WIDTH}px`;
+            captureTarget.style.height = `${CANVAS_HEIGHT}px`;
+
+            renderEntities();
+            renderConnections();
+            lucide.createIcons();
+            setupInteractions();
+            updateTransform();
+        }
+
+        // --- RENDERING ---
+        function renderEntities() {
+            const html = ENTITIES.map(entity => {
+                const theme = colorMap[entity.color || 'gray'];
+                
+                const fieldsHtml = entity.fields.map(field => `
+                    <div class="flex justify-between items-center py-4 px-5 border-b border-gray-200 last:border-0 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl font-medium text-gray-700 ${field.isPk ? 'font-bold text-gray-900' : ''}">
+                                ${field.name}
+                            </span>
+                            <div class="flex gap-2">
+                                ${field.isPk ? `<span class="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-200 px-2 py-1 rounded-md uppercase tracking-wider">PK</span>` : ''}
+                                ${field.isFk ? `<span class="text-xs font-bold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-1 rounded-md uppercase tracking-wider">FK</span>` : ''}
+                            </div>
+                        </div>
+                        <span class="text-3x1 text-gray-400 font-mono font-semibold uppercase">${field.type}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="entity-box absolute rounded-xl shadow-lg overflow-hidden bg-white border-4 ${theme.border} transition-transform hover:z-20 pointer-events-auto"
+                         data-entity-id="${entity.id}"
+                         style="left: ${entity.x}px; top: ${entity.y}px; width: ${entity.width}px; z-index: 10;">
+                        <div class="entity-header ${theme.headerBg} px-6 py-5 border-b-2 ${theme.border.replace('border-', 'border-opacity-20 ')} flex items-center justify-between cursor-move select-none">
+                            <h3 class="font-black text-3xl tracking-tight ${theme.text} uppercase">
+                                ${entity.title}
+                            </h3>
+                        </div>
+                        <div class="bg-white">
+                            ${fieldsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            entitiesLayer.innerHTML = html;
+        }
+
+        function renderConnections() {
+            const getAnchor = (entity) => ({
+                x: entity.x + entity.width / 2,
+                y: entity.y + 48,
+            });
+
+            const paths = RELATIONSHIPS.map(rel => {
+                const fromEntity = ENTITIES.find(e => e.id === rel.from);
+                const toEntity = ENTITIES.find(e => e.id === rel.to);
+                if (!fromEntity || !toEntity) return '';
+
+                const start = getAnchor(fromEntity);
+                const end = getAnchor(toEntity);
+
+                const midX = (start.x + end.x) / 2;
+                const pathData = `M ${start.x} ${start.y} L ${midX} ${start.y} L ${midX} ${end.y} L ${end.x} ${end.y}`;
+
+                return `<path d="${pathData}" fill="none" stroke="#64748b" stroke-width="4" stroke-linejoin="round" />`;
+            }).join('');
+
+            connectionsLayer.innerHTML = paths;
+        }
+
+        // --- INTERACTIONS ---
+        function updateTransform() {
+            container.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+        }
+
+        function handleZoom(delta) {
+            state.scale = Math.min(Math.max(state.scale + delta, 0.1), 3);
+            updateTransform();
+        }
+
+        function resetView() {
+            state.scale = 0.4;
+            state.panX = 0;
+            state.panY = 0;
+            updateTransform();
+        }
+
+        function setupInteractions() {
+            let rafPending = false;
+
+            viewport.addEventListener('mousedown', (e) => {
+                // Drag entity by header
+                const header = e.target.closest('.entity-header');
+                if (header) {
+                    const box = header.closest('.entity-box');
+                    const entityId = box?.dataset?.entityId;
+                    const entity = ENTITIES.find(en => en.id === entityId);
+                    if (!entity) return;
+
+                    state.isEntityDragging = true;
+                    state.draggedEntityId = entityId;
+                    state.entityDragStartClientX = e.clientX;
+                    state.entityDragStartClientY = e.clientY;
+                    state.entityStartX = entity.x;
+                    state.entityStartY = entity.y;
+
+                    state.isDragging = false;
+                    document.body.style.userSelect = 'none';
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+
+                // Pan (ignore inside entity boxes)
+                if (e.target.closest('.entity-box')) return;
+
+                state.isDragging = true;
+                state.dragStartX = e.clientX - state.panX;
+                state.dragStartY = e.clientY - state.panY;
+                e.preventDefault();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                // Entity drag
+                if (state.isEntityDragging && state.draggedEntityId) {
+                    const entity = ENTITIES.find(en => en.id === state.draggedEntityId);
+                    if (!entity) return;
+
+                    const dx = (e.clientX - state.entityDragStartClientX) / state.scale;
+                    const dy = (e.clientY - state.entityDragStartClientY) / state.scale;
+
+                    entity.x = state.entityStartX + dx;
+                    entity.y = state.entityStartY + dy;
+
+                    const el = entitiesLayer.querySelector(`.entity-box[data-entity-id="${state.draggedEntityId}"]`);
+                    if (el) {
+                        el.style.left = `${entity.x}px`;
+                        el.style.top = `${entity.y}px`;
+                    }
+
+                    if (!rafPending) {
+                        rafPending = true;
+                        requestAnimationFrame(() => {
+                            renderConnections();
+                            rafPending = false;
+                        });
+                    }
+                    return;
+                }
+
+                // Pan
+                if (state.isDragging) {
+                    state.panX = e.clientX - state.dragStartX;
+                    state.panY = e.clientY - state.dragStartY;
+                    updateTransform();
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                state.isDragging = false;
+
+                if (state.isEntityDragging) {
+                    state.isEntityDragging = false;
+                    state.draggedEntityId = null;
+                    document.body.style.userSelect = '';
+                }
+            });
+        }
+
+        // --- EXPORT (like your reference: auto-fit + padding + bigger element size) ---
+        async function saveAsPng() {
+            // Ensure lines are up-to-date
+            renderConnections();
+
+            const boxes = [...entitiesLayer.querySelectorAll('.entity-box')];
+            if (!boxes.length) return;
+
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+            boxes.forEach((b) => {
+                const x = parseFloat(b.style.left || "0");
+                const y = parseFloat(b.style.top || "0");
+                const w = b.offsetWidth;
+                const h = b.offsetHeight;
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x + w);
+                maxY = Math.max(maxY, y + h);
+            });
+
+            const exportW = Math.ceil((maxX - minX) + EXPORT_PADDING * 2);
+            const exportH = Math.ceil((maxY - minY) + EXPORT_PADDING * 2);
+
+            // Offscreen wrapper (final pixel size = exportW/H scaled)
+            const exportWrapper = document.createElement('div');
+            exportWrapper.style.position = 'fixed';
+            exportWrapper.style.left = '-100000px';
+            exportWrapper.style.top = '0';
+            exportWrapper.style.background = '#ffffff';
+            exportWrapper.style.width = `${exportW * EXPORT_ELEMENT_SCALE}px`;
+            exportWrapper.style.height = `${exportH * EXPORT_ELEMENT_SCALE}px`;
+            exportWrapper.style.overflow = 'hidden';
+
+            // Scaled container (so boxes/fonts look bigger in the saved image)
+            const scaledContainer = document.createElement('div');
+            scaledContainer.style.width = `${exportW}px`;
+            scaledContainer.style.height = `${exportH}px`;
+            scaledContainer.style.transform = `scale(${EXPORT_ELEMENT_SCALE})`;
+            scaledContainer.style.transformOrigin = 'top left';
+            scaledContainer.style.position = 'relative';
+            scaledContainer.style.background = '#ffffff';
+
+            // Shift content to fit tightly + padding
+            const shift = document.createElement('div');
+            shift.style.position = 'relative';
+            shift.style.transform = `translate(${(-minX + EXPORT_PADDING)}px, ${(-minY + EXPORT_PADDING)}px)`;
+            shift.style.transformOrigin = 'top left';
+
+            const clone = captureTarget.cloneNode(true);
+            clone.style.width = `${CANVAS_WIDTH}px`;
+            clone.style.height = `${CANVAS_HEIGHT}px`;
+
+            shift.appendChild(clone);
+            scaledContainer.appendChild(shift);
+            exportWrapper.appendChild(scaledContainer);
+            document.body.appendChild(exportWrapper);
+
+            // Wait for layout
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+            try {
+                const canvas = await html2canvas(exportWrapper, {
+                    backgroundColor: '#ffffff',
+                    scale: 2, // HD resolution
+                    useCORS: true
+                });
+
+                const link = document.createElement('a');
+                link.download = `erd-diagram-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                console.error('Export failed', err);
+                alert('Failed to save image.');
+            } finally {
+                exportWrapper.remove();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

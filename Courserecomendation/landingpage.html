@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartChoice - Welcome</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { 
+            theme: { 
+                extend: { 
+                    colors: { 
+                        maroon: '#800000', 
+                        'maroon-dark': '#600000', 
+                        'maroon-light': '#a00000' 
+                    }, 
+                    fontFamily: { 
+                        sans: ['Poppins', 'sans-serif'] 
+                    } 
+                } 
+            } 
+        }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; color: #222; }
+        .animate-fadeIn { animation: fadeIn 0.8s ease-out forwards; opacity: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-b from-white to-gray-50 pt-20 pb-20 lg:pt-32 lg:pb-32 relative overflow-hidden text-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-4xl mx-auto space-y-8 mb-16 animate-fadeIn" style="animation-delay: 0.1s;">
+                <div class="inline-flex items-center px-4 py-2 rounded-full bg-maroon/10 text-maroon font-medium text-sm mb-4">
+                    <i data-lucide="star" class="w-4 h-4 mr-2 fill-maroon"></i> #1 Course Recommendation Tool in St. Anthony's
+                </div>
+                
+                <h1 class="mb-6">
+                    <span class="block text-6xl md:text-7xl lg:text-8xl font-extrabold text-maroon tracking-tighter mb-4 drop-shadow-sm">SmartChoice</span>
+                    <span class="block text-2xl md:text-3xl font-medium text-gray-700 tracking-wide">Your Future, Designed by You.</span>
+                </h1>
+
+                <p class="text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">
+                    Navigate your college pathway with confidence. SmartChoice analyzes your SHS strand, interests, and skills to find your perfect match.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+                    <!-- Sign up goes to PHP -->
+                    <a href="loginpage.php?mode=signup" class="w-full sm:w-auto px-10 py-4 bg-maroon text-white rounded-full font-bold shadow-xl hover:bg-maroon-dark hover:shadow-2xl transition-all transform hover:-translate-y-1 flex items-center justify-center text-lg">
+                        Start Assessment <i data-lucide="arrow-right" class="ml-2 h-5 w-5"></i>
+                    </a>
+                    <!-- Login goes to PHP -->
+                    <a href="loginpage.php" class="w-full sm:w-auto px-10 py-4 border-2 border-gray-200 text-gray-700 bg-white rounded-full font-bold hover:border-maroon hover:text-maroon transition-all text-lg shadow-sm flex items-center justify-center">
+                        Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Satisfaction / Stats Section -->
+    <section class="bg-maroon py-20 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+               <h2 class="text-3xl md:text-4xl font-bold mb-4">Student Satisfaction Survey</h2>
+               <p class="text-maroon-100 text-lg max-w-2xl mx-auto">We asked our Senior High School students about their experience with SmartChoice. Here is what they had to say.</p>
+            </div>
+            
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16 border-b border-maroon-light pb-12">
+                <div class="text-center">
+                    <div class="inline-flex p-3 bg-white/10 rounded-2xl mb-4 backdrop-blur-sm"><i data-lucide="smile" class="w-8 h-8 text-yellow-400"></i></div>
+                    <div class="text-4xl font-bold mb-1">98%</div>
+                    <div class="text-maroon-200 text-sm uppercase tracking-wider font-medium">Satisfaction Rate</div>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex p-3 bg-white/10 rounded-2xl mb-4 backdrop-blur-sm"><i data-lucide="users" class="w-8 h-8 text-yellow-400"></i></div>
+                    <div class="text-4xl font-bold mb-1">1,200+</div>
+                    <div class="text-maroon-200 text-sm uppercase tracking-wider font-medium">Students Guided</div>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex p-3 bg-white/10 rounded-2xl mb-4 backdrop-blur-sm"><i data-lucide="target" class="w-8 h-8 text-yellow-400"></i></div>
+                    <div class="text-4xl font-bold mb-1">50+</div>
+                    <div class="text-maroon-200 text-sm uppercase tracking-wider font-medium">Course Matches</div>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex p-3 bg-white/10 rounded-2xl mb-4 backdrop-blur-sm"><i data-lucide="star" class="w-8 h-8 text-yellow-400"></i></div>
+                    <div class="text-4xl font-bold mb-1">4.9/5</div>
+                    <div class="text-maroon-200 text-sm uppercase tracking-wider font-medium">Avg. Rating</div>
+                </div>
+            </div>
+
+            <!-- Testimonials -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 <!-- Maria -->
+                 <div class="bg-white/5 backdrop-blur-md rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="flex text-yellow-400 mb-4">
+                       <i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-lg italic mb-6 text-gray-100">"I was torn between Engineering and Nursing. SmartChoice helped me realize my strengths in Biology were higher."</p>
+                    <div class="flex items-center">
+                       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-maroon font-bold text-lg">M</div>
+                       <div class="ml-3">
+                          <div class="font-bold">Maria Santos</div>
+                          <div class="text-xs text-maroon-200">STEM Student</div>
+                       </div>
+                    </div>
+                 </div>
+                 <!-- John -->
+                 <div class="bg-white/5 backdrop-blur-md rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="flex text-yellow-400 mb-4">
+                       <i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-lg italic mb-6 text-gray-100">"The assessment was surprisingly accurate. It suggested Computer Science which I love!"</p>
+                    <div class="flex items-center">
+                       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-maroon font-bold text-lg">J</div>
+                       <div class="ml-3">
+                          <div class="font-bold">John Reyes</div>
+                          <div class="text-xs text-maroon-200">TVL Student</div>
+                       </div>
+                    </div>
+                 </div>
+                 <!-- Sarah -->
+                 <div class="bg-white/5 backdrop-blur-md rounded-xl p-6 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="flex text-yellow-400 mb-4">
+                       <i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 text-gray-500"></i>
+                    </div>
+                    <p class="text-lg italic mb-6 text-gray-100">"Easy to use and the career path information is very detailed. Highly recommended!"</p>
+                    <div class="flex items-center">
+                       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-maroon font-bold text-lg">S</div>
+                       <div class="ml-3">
+                          <div class="font-bold">Sarah Lee</div>
+                          <div class="text-xs text-maroon-200">ABM Student</div>
+                       </div>
+                    </div>
+                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Benefits -->
+    <section class="bg-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Why Use SmartChoice?</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Reduce uncertainty and make informed decisions about your future with our personalized recommendation system.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-gray-50 p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-center group">
+                    <div class="w-14 h-14 bg-white text-maroon rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="compass" class="h-7 w-7"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Strand-Based Guidance</h3>
+                    <p class="text-sm text-gray-600">Tailored specifically to your current SHS strand.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-center group">
+                    <div class="w-14 h-14 bg-white text-maroon rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="target" class="h-7 w-7"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Personalized Matches</h3>
+                    <p class="text-sm text-gray-600">Recommendations based on your unique interests and skills.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-center group">
+                    <div class="w-14 h-14 bg-white text-maroon rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="book-open" class="h-7 w-7"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Reduce Shifting</h3>
+                    <p class="text-sm text-gray-600">Choose the right program from the start.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-center group">
+                    <div class="w-14 h-14 bg-white text-maroon rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="users" class="h-7 w-7"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Counselor Support</h3>
+                    <p class="text-sm text-gray-600">Data-driven insights for better guidance counseling.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="bg-gray-50 py-20 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">How It Works</h2>
+                <p class="text-gray-500 mt-2">3 Simple Steps to your Future</p>
+            </div>
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-8 md:space-y-0 md:space-x-8">
+                <div class="flex-1 text-center bg-white p-8 rounded-2xl shadow-sm border border-gray-100 h-full w-full">
+                    <div class="text-5xl font-extrabold text-maroon/10 mb-4">01</div>
+                    <h4 class="font-bold text-xl mb-2 text-gray-800">Create Account</h4>
+                    <p class="text-gray-500">Sign up with your student details and strand.</p>
+                </div>
+                <div class="hidden md:block text-gray-300">
+                    <i data-lucide="arrow-right" class="w-8 h-8"></i>
+                </div>
+                <div class="flex-1 text-center bg-white p-8 rounded-2xl shadow-sm border border-gray-100 h-full w-full">
+                    <div class="text-5xl font-extrabold text-maroon/10 mb-4">02</div>
+                    <h4 class="font-bold text-xl mb-2 text-gray-800">Take Assessment</h4>
+                    <p class="text-gray-500">Answer questions about your skills & interests.</p>
+                </div>
+                <div class="hidden md:block text-gray-300">
+                    <i data-lucide="arrow-right" class="w-8 h-8"></i>
+                </div>
+                <div class="flex-1 text-center bg-white p-8 rounded-2xl shadow-sm border border-gray-100 h-full w-full">
+                    <div class="text-5xl font-extrabold text-maroon/10 mb-4">03</div>
+                    <h4 class="font-bold text-xl mb-2 text-gray-800">Get Results</h4>
+                    <p class="text-gray-500">View and compare your top course matches.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-20 bg-white text-center border-t border-gray-100">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">Ready to find your path?</h2>
+            <p class="text-xl text-gray-600 mb-8">Join hundreds of St. Anthony's College students making smarter choices today.</p>
+            <a href="loginpage.php" class="px-12 py-5 bg-maroon text-white text-xl font-bold rounded-full shadow-xl hover:bg-maroon-dark hover:shadow-2xl transition-all inline-block">
+                Get Started Now
+            </a>
+        </div>
+    </section>
+
+    <footer class="bg-gray-800 text-gray-300 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+            <div>
+                <h3 class="text-white font-bold text-lg mb-2">St. Anthony’s College</h3>
+                <p class="text-sm">Empowering students to choose the right path for their future.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-2">Quick Links</h4>
+                <ul class="space-y-1 text-sm">
+                    <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-white">Terms of Use</a></li>
+                    <li><a href="#" class="hover:text-white">Contact Support</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-2">Contact</h4>
+                <p class="text-sm">San Jose, Antique, Philippines</p>
+                <p class="text-sm">info@sac.edu.ph</p>
+            </div>
+        </div>
+        <div class="mt-8 text-center text-xs border-t border-gray-700 pt-4">
+            &copy; 2025 St. Anthony’s College. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavbar();
+            lucide.createIcons();
+        });
+
+        function renderNavbar() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const navContainer = document.getElementById('navbar-container');
+            if (!navContainer) return;
+
+            let linksHtml = '';
+            
+            if (!user) {
+                // PUBLIC NAV (before login)
+                linksHtml = `
+                    <a href="landingpage.html" class="hover:text-gray-200 transition-colors">Home</a>
+                    <a href="#" class="hover:text-gray-200 transition-colors">About</a>
+                    <a href="#" class="hover:text-gray-200 transition-colors">Contact</a>
+                    <div class="flex space-x-3 ml-4">
+                        <a href="loginpage.php" class="px-4 py-1.5 border border-white rounded-full hover:bg-white hover:text-maroon transition-all text-sm font-medium">Login</a>
+                        <a href="loginpage.php?mode=signup" class="px-4 py-1.5 bg-white text-maroon rounded-full hover:bg-gray-100 transition-all text-sm font-bold shadow-sm">Sign Up</a>
+                    </div>`;
+            } else if (user.role === 'STUDENT') {
+                // STUDENT NAV (after login)
+                linksHtml = `
+                    <a href="home.html" class="text-sm font-medium hover:text-white/80">Home</a>
+                    <a href="assessment.html" class="text-sm font-medium hover:text-white/80">Assessment</a>
+                    <a href="recomendation.html" class="text-sm font-medium hover:text-white/80">Recommendations</a>
+                    <a href="saved.html" class="text-sm font-medium hover:text-white/80">Saved</a>
+                    <div class="relative ml-4">
+                        <button onclick="toggleDropdown(event)" class="profile-btn flex items-center space-x-2 focus:outline-none text-white">
+                            <i data-lucide="user" class="h-5 w-5"></i> <span class="text-sm font-medium">${user.name}</span>
+                        </button>
+                        <div id="profile-dropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 text-gray-800 hidden border">
+                            <a href="settings.html" class="block px-4 py-2 text-sm hover:bg-gray-100 flex items-center"><i data-lucide="settings" class="w-4 h-4 mr-2"></i> Settings</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm hover:bg-gray-100 text-red-600 flex items-center"><i data-lucide="log-out" class="w-4 h-4 mr-2"></i> Logout</a>
+                        </div>
+                    </div>`;
+            } else {
+                // ADMIN NAV
+                linksHtml = `
+                    <a href="dashboard.html" class="text-sm font-medium hover:text-white/80">Dashboard</a>
+                    <a href="#" onclick="logout()" class="text-sm font-medium hover:text-red-200 ml-4">Logout</a>`;
+            }
+
+            navContainer.innerHTML = `
+                <nav class="bg-maroon text-white sticky top-0 z-50 shadow-md">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="flex justify-between h-16 items-center">
+                            <div class="flex items-center cursor-pointer" onclick="window.location.href='${user ? (user.role === 'ADMIN' ? 'dashboard.html' : 'home.html') : 'landingpage.html'}'">
+                                <div class="bg-white p-1 rounded-full mr-2"><i data-lucide="graduation-cap" class="h-6 w-6 text-maroon"></i></div>
+                                <div>
+                                    <h1 class="font-bold text-lg leading-tight">SmartChoice</h1>
+                                    <p class="text-xs font-light tracking-wider opacity-90">St. Anthony’s College</p>
+                                </div>
+                            </div>
+                            <div class="hidden md:flex space-x-8 items-center">${linksHtml}</div>
+                            <div class="md:hidden flex items-center">
+                                <button class="text-white"><i data-lucide="menu" class="h-6 w-6"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>`;
+            lucide.createIcons();
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            // After logout → back to landing page
+            window.location.href = 'landingpage.html';
+        }
+
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('profile-dropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('profile-dropdown');
+            if (dropdown && !dropdown.classList.contains('hidden')) {
+                if (!event.target.closest('#profile-dropdown')) {
+                    dropdown.classList.add('hidden');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

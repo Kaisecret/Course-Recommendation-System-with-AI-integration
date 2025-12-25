@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Courses</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>tailwind.config = { theme: { extend: { colors: { maroon: '#800000', 'maroon-light': '#a00000', 'maroon-bg': '#FFF5F5' }, fontFamily: { sans: ['Poppins', 'sans-serif'] } } } }</script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; }
+        .modal { display: none; position: fixed; z-index: 50; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(2px); }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    
+    <!-- Sidebar -->
+    <aside class="w-72 bg-white shadow-xl flex-col hidden md:flex z-20">
+        <div class="h-20 flex items-center px-8 bg-maroon text-white shadow-md">
+            <i data-lucide="graduation-cap" class="h-8 w-8 mr-3"></i>
+            <span class="font-bold text-xl tracking-tight">SmartChoice</span>
+        </div>
+        
+        <nav class="flex-1 px-6 py-8 space-y-1 overflow-y-auto">
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 px-2">Main Menu</div>
+            
+            <a href="dashboard.html" class="group flex items-center space-x-3 px-4 py-3.5 rounded-xl font-medium text-gray-500 hover:bg-gray-50 hover:text-maroon transition-all">
+                <i data-lucide="layout-dashboard" class="h-5 w-5 group-hover:text-maroon transition-colors"></i><span>Dashboard</span>
+            </a>
+            <a href="students.html" class="group flex items-center space-x-3 px-4 py-3.5 rounded-xl font-medium text-gray-500 hover:bg-gray-50 hover:text-maroon transition-all">
+                <i data-lucide="users" class="h-5 w-5 group-hover:text-maroon transition-colors"></i><span>Students</span>
+            </a>
+            <a href="courses.html" class="group flex items-center space-x-3 px-4 py-3.5 rounded-xl font-medium transition-all bg-maroon-bg text-maroon border-l-4 border-maroon">
+                <i data-lucide="book-open" class="h-5 w-5"></i><span>Courses</span>
+            </a>
+            <a href="strands.html" class="group flex items-center space-x-3 px-4 py-3.5 rounded-xl font-medium text-gray-500 hover:bg-gray-50 hover:text-maroon transition-all">
+                <i data-lucide="layers" class="h-5 w-5 group-hover:text-maroon transition-colors"></i><span>Strands</span>
+            </a>
+            <a href="Assessmentquestion.html" class="group flex items-center space-x-3 px-4 py-3.5 rounded-xl font-medium text-gray-500 hover:bg-gray-50 hover:text-maroon transition-all">
+                <i data-lucide="help-circle" class="h-5 w-5 group-hover:text-maroon transition-colors"></i><span>Assessment Questions</span>
+            </a>
+            <a href="reportsanalytics.html" class="group flex items-center space-x-3 px-4 py-3.5 rounded-xl font-medium text-gray-500 hover:bg-gray-50 hover:text-maroon transition-all">
+                <i data-lucide="bar-chart-2" class="h-5 w-5 group-hover:text-maroon transition-colors"></i><span>Reports & Analytics</span>
+            </a>
+
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest mt-8 mb-4 px-2">Settings</div>
+            
+            <a href="adminprofile.html" class="group flex items-center space-x-3 px-4 py-3.5 rounded-xl font-medium text-gray-500 hover:bg-gray-50 hover:text-maroon transition-all">
+                <i data-lucide="shield" class="h-5 w-5 group-hover:text-maroon transition-colors"></i><span>Admin Profile</span>
+            </a>
+        </nav>
+
+        <div class="p-6 border-t border-gray-100 bg-gray-50/50">
+            <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-full bg-maroon text-white flex items-center justify-center font-bold text-sm shadow-md mr-3">G</div>
+                <div>
+                    <p class="text-sm font-bold text-gray-900 leading-tight">Guidance Counselor</p>
+                    <p class="text-xs text-gray-500">Administrator</p>
+                </div>
+            </div>
+            <button onclick="localStorage.removeItem('user'); window.location.href='landingpage.html'" class="flex items-center space-x-2 text-sm font-medium text-gray-500 hover:text-red-600 transition-colors pl-1">
+                <i data-lucide="log-out" class="h-4 w-4"></i><span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-8 md:p-10">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Course Management</h1>
+                <p class="text-gray-500 mt-1">Add, edit, or remove courses from the recommendation engine.</p>
+            </div>
+            <button onclick="openModal()" class="flex items-center px-5 py-2.5 bg-maroon text-white rounded-xl hover:bg-maroon-dark shadow-md transition-colors font-medium">
+                <i data-lucide="plus" class="w-5 h-5 mr-2"></i> Add New Course
+            </button>
+        </div>
+
+        <!-- Search -->
+        <div class="bg-white p-2 rounded-xl shadow-sm border border-gray-200 mb-6">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="h-5 w-5 text-gray-400"></i>
+                </div>
+                <input type="text" class="block w-full pl-11 pr-4 py-3 border-none rounded-lg focus:ring-0 text-gray-900 placeholder-gray-400 sm:text-sm" placeholder="Search courses...">
+            </div>
+        </div>
+
+        <!-- Course List -->
+        <div class="grid grid-cols-1 gap-4">
+            
+            <!-- Card 1 -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center hover:border-maroon/30 transition-colors group">
+                <div class="flex items-start">
+                    <div class="p-3 bg-red-50 text-maroon rounded-xl mr-5 hidden sm:block">
+                        <i data-lucide="book-open" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center flex-wrap gap-2 mb-2">
+                            <h3 class="text-xl font-bold text-gray-900">BS Accountancy</h3>
+                            <span class="text-sm text-gray-500 font-medium">(BSA)</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">ABM</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-green-50 text-green-700 border border-green-100">Active</span>
+                        </div>
+                        <p class="text-sm text-gray-500 max-w-3xl">A program focused on financial recording, auditing, and business management.</p>
+                    </div>
+                </div>
+                <div class="flex mt-4 md:mt-0 space-x-2 pl-0 md:pl-4">
+                    <button class="p-2 text-gray-400 hover:text-maroon hover:bg-maroon/5 rounded-lg transition-colors" title="Edit Course">
+                        <i data-lucide="pencil" class="w-5 h-5"></i>
+                    </button>
+                    <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete Course">
+                        <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center hover:border-maroon/30 transition-colors group">
+                <div class="flex items-start">
+                    <div class="p-3 bg-red-50 text-maroon rounded-xl mr-5 hidden sm:block">
+                        <i data-lucide="book-open" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center flex-wrap gap-2 mb-2">
+                            <h3 class="text-xl font-bold text-gray-900">BS Nursing</h3>
+                            <span class="text-sm text-gray-500 font-medium">(BSN)</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">STEM</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-green-50 text-green-700 border border-green-100">Active</span>
+                        </div>
+                        <p class="text-sm text-gray-500 max-w-3xl">Prepares students for healthcare delivery, patient care, and medical assistance.</p>
+                    </div>
+                </div>
+                <div class="flex mt-4 md:mt-0 space-x-2 pl-0 md:pl-4">
+                    <button class="p-2 text-gray-400 hover:text-maroon hover:bg-maroon/5 rounded-lg transition-colors" title="Edit Course">
+                        <i data-lucide="pencil" class="w-5 h-5"></i>
+                    </button>
+                    <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete Course">
+                        <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center hover:border-maroon/30 transition-colors group">
+                <div class="flex items-start">
+                    <div class="p-3 bg-red-50 text-maroon rounded-xl mr-5 hidden sm:block">
+                        <i data-lucide="book-open" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center flex-wrap gap-2 mb-2">
+                            <h3 class="text-xl font-bold text-gray-900">BS Computer Science</h3>
+                            <span class="text-sm text-gray-500 font-medium">(BSCS)</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">TVL</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">STEM</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-green-50 text-green-700 border border-green-100">Active</span>
+                        </div>
+                        <p class="text-sm text-gray-500 max-w-3xl">Focuses on computing theory, programming, and software development.</p>
+                    </div>
+                </div>
+                <div class="flex mt-4 md:mt-0 space-x-2 pl-0 md:pl-4">
+                    <button class="p-2 text-gray-400 hover:text-maroon hover:bg-maroon/5 rounded-lg transition-colors" title="Edit Course">
+                        <i data-lucide="pencil" class="w-5 h-5"></i>
+                    </button>
+                    <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete Course">
+                        <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Add Course Modal -->
+    <div id="add-modal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 animate-fadeIn">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900">Add New Course</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="add-form" onsubmit="handleFormSubmit(event)">
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Course Title</label>
+                        <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-maroon focus:border-maroon outline-none transition-shadow" placeholder="e.g. Bachelor of Science in Information Technology" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Course Code</label>
+                        <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-maroon focus:border-maroon outline-none transition-shadow" placeholder="e.g. BSIT" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Primary Strand Alignment</label>
+                        <select class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-maroon focus:border-maroon outline-none transition-shadow">
+                            <option value="STEM">STEM</option>
+                            <option value="ABM">ABM</option>
+                            <option value="HUMSS">HUMSS</option>
+                            <option value="TVL">TVL</option>
+                            <option value="GAS">GAS</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                        <textarea rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-maroon focus:border-maroon outline-none transition-shadow" placeholder="Course description..."></textarea>
+                    </div>
+                </div>
+                <div class="p-6 border-t border-gray-100 flex justify-end space-x-3 bg-gray-50 rounded-b-xl">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium text-sm">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-white bg-maroon rounded-lg hover:bg-maroon-dark font-medium text-sm shadow-md">Save Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+        function openModal() {
+            document.getElementById('add-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('add-modal').classList.remove('active');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            alert('Course added successfully!');
+            closeModal();
+            // In a real app, send data to backend here
+        }
+
+        // Close modal on click outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('add-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

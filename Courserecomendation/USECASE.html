@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student & Teacher Use Case Diagram (Minimal Blue)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* --- Minimal blue look --- */
+    svg { filter: drop-shadow(0 10px 18px rgba(2,6,23,0.10)); }
+
+    .actor {
+      fill: #ffffff;
+      stroke: #1d4ed8; /* blue-700 */
+      stroke-width: 2.25;
+    }
+
+    .usecase {
+      fill: #eff6ff; /* blue-50 */
+      stroke: #2563eb; /* blue-600 */
+      stroke-width: 2.25;
+    }
+
+    .association-line {
+      stroke: #1e40af; /* blue-800 */
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .flow-line {
+      stroke: #2563eb; /* blue-600 */
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.95;
+    }
+
+    .include-line {
+      stroke: #334155; /* slate-700 */
+      stroke-dasharray: 7,7;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .system-boundary {
+      fill: rgba(37, 99, 235, 0.03);
+      stroke: rgba(37, 99, 235, 0.35);
+      stroke-width: 2;
+    }
+
+    .divider-line {
+      stroke: rgba(2, 6, 23, 0.14);
+      stroke-width: 2;
+    }
+
+    text {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      font-weight: 800;
+      fill: #0f172a; /* slate-900 */
+      text-anchor: middle;
+      dominant-baseline: middle;
+      paint-order: stroke;
+      stroke: rgba(255,255,255,0.7);
+      stroke-width: 2;
+    }
+
+    .actor-text {
+      fill: #1e3a8a; /* blue-900 */
+      font-size: 14px;
+      font-weight: 900;
+      stroke: none;
+    }
+
+    .label-text {
+      font-size: 12px;
+      fill: #334155; /* slate-700 */
+      font-style: italic;
+      font-weight: 900;
+      stroke: none;
+    }
+
+    .title-text {
+      font-size: 18px;
+      font-weight: 900;
+      fill: #1e3a8a;
+      stroke: none;
+      text-anchor: start;
+      dominant-baseline: middle;
+    }
+
+    .section-text {
+      font-size: 14px;
+      font-weight: 900;
+      fill: #0f172a;
+      stroke: none;
+      text-anchor: start;
+      dominant-baseline: middle;
+      opacity: 0.9;
+    }
+
+    .uc-main { font-size: 13px; stroke-width: 1; }
+    .uc-sub  { font-size: 12px; stroke-width: 1; font-weight: 800; }
+
+    .arrowhead { fill: #1e40af; }
+
+    /* Export button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 900;
+      box-shadow: 0 10px 18px rgba(2,6,23,0.10);
+      transition: transform 120ms ease, box-shadow 120ms ease;
+      user-select: none;
+    }
+    .btn:active { transform: translateY(1px); box-shadow: 0 6px 12px rgba(2,6,23,0.10); }
+
+    /* Drag to pan */
+    #diagramViewport { cursor: grab; touch-action: none; }
+    #diagramViewport.is-grabbing { cursor: grabbing; }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 via-white to-blue-50 min-h-screen p-8">
+  <div class="max-w-full mx-auto">
+    <div class="mb-8">
+      <h1 class="text-5xl font-black text-slate-900 mb-2">Student & Teacher System</h1>
+      <p class="text-slate-600 text-lg">Cleaner spacing • Only Student + Teacher use cases • Drag to pan • Export full diagram</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-2xl p-6 md:p-8 border border-slate-200">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Use Case Diagram</h2>
+          <p class="text-slate-600">Removed Visitor/Public/Auth and external services. Spacing increased to reduce clutter.</p>
+        </div>
+
+        <button id="savePngBtn" class="btn bg-blue-600 text-white hover:bg-blue-700">
+          <span class="text-lg">💾</span>
+          Save Diagram (PNG)
+        </button>
+      </div>
+
+      <div id="diagramViewport" class="overflow-auto rounded-lg border border-slate-200" style="max-height: 78vh;">
+        <svg id="useCaseSvg"
+             width="2600" height="1700"
+             viewBox="0 0 2400 1600"
+             style="min-width: 2600px; height: auto;"
+             role="img"
+             aria-label="Student and Teacher Use Case Diagram">
+          <defs>
+            <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 12 6, 0 12" class="arrowhead"></polygon>
+            </marker>
+          </defs>
+
+          <!-- System Boundary -->
+          <rect x="300" y="80" width="1850" height="1400" rx="16" class="system-boundary"></rect>
+          <text x="322" y="115" class="title-text"></text>
+
+          <!-- Section labels + divider -->
+          <text x="340" y="170" class="section-text"></text>
+          <line x1="320" y1="720" x2="2130" y2="720" class="divider-line"></line>
+          <text x="340" y="770" class="section-text"></text>
+
+          <!-- =========================
+               ASSOCIATIONS + FLOWS (draw first)
+               ========================= -->
+          <g id="lines">
+            <!-- Student actor -> first-column student use cases (with more spacing) -->
+            <line x1="180" y1="360" x2="470" y2="260" class="association-line" marker-end="url(#arrowhead)"></line>
+            <line x1="180" y1="375" x2="470" y2="360" class="association-line" marker-end="url(#arrowhead)"></line>
+            <line x1="180" y1="390" x2="470" y2="460" class="association-line" marker-end="url(#arrowhead)"></line>
+            <line x1="180" y1="405" x2="470" y2="560" class="association-line" marker-end="url(#arrowhead)"></line>
+
+            <!-- Student flows (left-to-right rows) -->
+            <line x1="690" y1="260" x2="830" y2="260" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="260" x2="1250" y2="260" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <line x1="690" y1="360" x2="830" y2="360" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="360" x2="1250" y2="360" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <line x1="690" y1="460" x2="830" y2="460" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="460" x2="1250" y2="460" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <line x1="690" y1="560" x2="830" y2="560" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="560" x2="1250" y2="560" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1550" y1="560" x2="1650" y2="560" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <!-- Teacher actor -> first-column teacher use cases -->
+            <line x1="180" y1="1040" x2="470" y2="860" class="association-line" marker-end="url(#arrowhead)"></line>
+            <line x1="180" y1="1055" x2="470" y2="960" class="association-line" marker-end="url(#arrowhead)"></line>
+            <line x1="180" y1="1070" x2="470" y2="1060" class="association-line" marker-end="url(#arrowhead)"></line>
+            <line x1="180" y1="1085" x2="470" y2="1160" class="association-line" marker-end="url(#arrowhead)"></line>
+            <line x1="180" y1="1100" x2="470" y2="1260" class="association-line" marker-end="url(#arrowhead)"></line>
+
+            <!-- Teacher flows -->
+            <line x1="690" y1="860" x2="830" y2="860" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="860" x2="1250" y2="860" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1550" y1="860" x2="1650" y2="860" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <line x1="690" y1="960" x2="830" y2="960" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="960" x2="1250" y2="960" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1550" y1="960" x2="1650" y2="960" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <line x1="690" y1="1060" x2="830" y2="1060" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="1060" x2="1250" y2="1060" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1550" y1="1060" x2="1650" y2="1060" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <line x1="690" y1="1160" x2="830" y2="1160" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1110" y1="1160" x2="1250" y2="1160" class="flow-line" marker-end="url(#arrowhead)"></line>
+            <line x1="1550" y1="1160" x2="1650" y2="1160" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <line x1="690" y1="1260" x2="830" y2="1260" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <!-- Include relationships: Invite Students includes Generate Invite Link + Send Invitation Email -->
+            <line x1="1760" y1="960" x2="1870" y2="900" class="include-line" marker-end="url(#arrowhead)"></line>
+            <text x="1825" y="920" class="label-text">&lt;&lt;include&gt;&gt;</text>
+
+            <line x1="1760" y1="960" x2="1870" y2="1020" class="include-line" marker-end="url(#arrowhead)"></line>
+            <text x="1825" y="1000" class="label-text">&lt;&lt;include&gt;&gt;</text>
+
+            <!-- Run AI Check -> View AI Output -->
+            <line x1="1760" y1="1160" x2="1650" y2="1260" class="flow-line" marker-end="url(#arrowhead)"></line>
+
+            <!-- Similarity report -> Compare codes -->
+            <line x1="1110" y1="1160" x2="1250" y2="1160" class="flow-line" marker-end="url(#arrowhead)"></line>
+          </g>
+
+          <!-- =========================
+               ACTORS (Left)
+               ========================= -->
+          <g>
+            <circle cx="120" cy="390" r="45" class="actor"></circle>
+            <text x="120" y="390" style="font-size: 30px; stroke:none;">🎓</text>
+            <text x="120" y="465" class="actor-text">Student</text>
+          </g>
+
+          <g>
+            <circle cx="120" cy="1080" r="45" class="actor"></circle>
+            <text x="120" y="1080" style="font-size: 30px; stroke:none;">🧑‍🏫</text>
+            <text x="120" y="1155" class="actor-text">Teacher</text>
+          </g>
+
+          <!-- =========================
+               STUDENT USE CASES (more spacing)
+               ========================= -->
+          <!-- Row 1 -->
+          <ellipse cx="560" cy="260" rx="130" ry="38" class="usecase"></ellipse>
+          <text x="560" y="260" class="uc-main">Accept Invitation</text>
+
+          <ellipse cx="980" cy="260" rx="140" ry="38" class="usecase"></ellipse>
+          <text x="980" y="260" class="uc-main">View Assignments</text>
+
+          <ellipse cx="1400" cy="260" rx="190" ry="40" class="usecase"></ellipse>
+          <text x="1400" y="255" class="uc-main">View Score &amp;</text>
+          <text x="1400" y="275" class="uc-sub">Teacher Comments</text>
+
+          <!-- Row 2 -->
+          <ellipse cx="560" cy="360" rx="105" ry="38" class="usecase"></ellipse>
+          <text x="560" y="360" class="uc-main">Join Class</text>
+
+          <ellipse cx="980" cy="360" rx="225" ry="44" class="usecase"></ellipse>
+          <text x="980" y="350" class="uc-main">Filter Assignments</text>
+          <text x="980" y="372" class="uc-sub">All / Assigned / Due Soon / Missing / Submitted / Returned</text>
+
+          <ellipse cx="1400" cy="360" rx="200" ry="40" class="usecase"></ellipse>
+          <text x="1400" y="355" class="uc-main">View To-Do</text>
+          <text x="1400" y="375" class="uc-sub">Upcoming Due</text>
+
+          <!-- Row 3 -->
+          <ellipse cx="560" cy="460" rx="105" ry="38" class="usecase"></ellipse>
+          <text x="560" y="460" class="uc-main">View Home</text>
+
+          <ellipse cx="980" cy="460" rx="195" ry="42" class="usecase"></ellipse>
+          <text x="980" y="450" class="uc-main">Submit Assignment</text>
+          <text x="980" y="472" class="uc-sub">C# Code</text>
+
+          <ellipse cx="1400" cy="460" rx="180" ry="38" class="usecase"></ellipse>
+          <text x="1400" y="460" class="uc-main">View Submission Details</text>
+
+          <!-- Row 4 -->
+          <ellipse cx="560" cy="560" rx="155" ry="38" class="usecase"></ellipse>
+          <text x="560" y="555" class="uc-main">Open Class</text>
+          <text x="560" y="575" class="uc-sub">CC102</text>
+
+          <ellipse cx="980" cy="560" rx="180" ry="38" class="usecase"></ellipse>
+          <text x="980" y="560" class="uc-main">View Learning Materials</text>
+
+          <ellipse cx="1400" cy="560" rx="145" ry="38" class="usecase"></ellipse>
+          <text x="1400" y="560" class="uc-main">Manage Settings</text>
+
+          <ellipse cx="1700" cy="560" rx="90" ry="38" class="usecase"></ellipse>
+          <text x="1700" y="560" class="uc-main">Log Out</text>
+
+          <!-- =========================
+               TEACHER USE CASES (more spacing)
+               ========================= -->
+          <!-- Row 1 -->
+          <ellipse cx="560" cy="860" rx="130" ry="38" class="usecase"></ellipse>
+          <text x="560" y="860" class="uc-main">View Dashboard</text>
+
+          <ellipse cx="980" cy="860" rx="115" ry="38" class="usecase"></ellipse>
+          <text x="980" y="860" class="uc-main">View Sections</text>
+
+          <ellipse cx="1400" cy="860" rx="130" ry="38" class="usecase"></ellipse>
+          <text x="1400" y="860" class="uc-main">View Assignments</text>
+
+          <ellipse cx="1700" cy="860" rx="185" ry="38" class="usecase"></ellipse>
+          <text x="1700" y="855" class="uc-main">Upload Learning</text>
+          <text x="1700" y="875" class="uc-sub">Materials</text>
+
+          <!-- Row 2 -->
+          <ellipse cx="560" cy="960" rx="140" ry="38" class="usecase"></ellipse>
+          <text x="560" y="960" class="uc-main">Upload Assignment</text>
+
+          <ellipse cx="980" cy="960" rx="105" ry="38" class="usecase"></ellipse>
+          <text x="980" y="960" class="uc-main">Open Class</text>
+
+          <ellipse cx="1400" cy="960" rx="140" ry="38" class="usecase"></ellipse>
+          <text x="1400" y="960" class="uc-main">View Student List</text>
+
+          <ellipse cx="1700" cy="960" rx="130" ry="38" class="usecase"></ellipse>
+          <text x="1700" y="960" class="uc-main">Invite Students</text>
+
+          <!-- Included use-cases (right side, with space) -->
+          <ellipse cx="2000" cy="900" rx="150" ry="38" class="usecase"></ellipse>
+          <text x="2000" y="900" class="uc-main">Generate Invite Link</text>
+
+          <ellipse cx="2000" cy="1020" rx="160" ry="38" class="usecase"></ellipse>
+          <text x="2000" y="1015" class="uc-main">Send Invitation</text>
+          <text x="2000" y="1035" class="uc-sub">Email</text>
+
+          <!-- Row 3 -->
+          <ellipse cx="560" cy="1060" rx="150" ry="38" class="usecase"></ellipse>
+          <text x="560" y="1060" class="uc-main">View Data Analytics</text>
+
+          <ellipse cx="980" cy="1060" rx="160" ry="38" class="usecase"></ellipse>
+          <text x="980" y="1055" class="uc-main">Create New</text>
+          <text x="980" y="1075" class="uc-sub">Assignment</text>
+
+          <ellipse cx="1400" cy="1060" rx="190" ry="38" class="usecase"></ellipse>
+          <text x="1400" y="1060" class="uc-main">View Student Submissions</text>
+
+          <ellipse cx="1700" cy="1060" rx="120" ry="38" class="usecase"></ellipse>
+          <text x="1700" y="1060" class="uc-main">Check Pass/Fail</text>
+
+          <!-- Row 4 -->
+          <ellipse cx="560" cy="1160" rx="130" ry="38" class="usecase"></ellipse>
+          <text x="560" y="1160" class="uc-main">Manage Classes</text>
+
+          <ellipse cx="980" cy="1160" rx="185" ry="38" class="usecase"></ellipse>
+          <text x="980" y="1155" class="uc-main">Generate Similarity</text>
+          <text x="980" y="1175" class="uc-sub">Report</text>
+
+          <ellipse cx="1400" cy="1160" rx="175" ry="38" class="usecase"></ellipse>
+          <text x="1400" y="1155" class="uc-main">Compare Student</text>
+          <text x="1400" y="1175" class="uc-sub">Codes</text>
+
+          <ellipse cx="1700" cy="1160" rx="190" ry="40" class="usecase"></ellipse>
+          <text x="1700" y="1155" class="uc-main">Run AI Check</text>
+          <text x="1700" y="1175" class="uc-sub">on Submission</text>
+
+          <!-- Row 5 -->
+          <ellipse cx="560" cy="1260" rx="195" ry="40" class="usecase"></ellipse>
+          <text x="560" y="1255" class="uc-main">Manage Profile</text>
+          <text x="560" y="1275" class="uc-sub">&amp; Settings</text>
+
+          <ellipse cx="980" cy="1260" rx="90" ry="38" class="usecase"></ellipse>
+          <text x="980" y="1260" class="uc-main">Log Out</text>
+
+          <ellipse cx="1400" cy="1260" rx="200" ry="40" class="usecase"></ellipse>
+          <text x="1400" y="1255" class="uc-main">View AI Output</text>
+          <text x="1400" y="1275" class="uc-sub">for C# Code</text>
+
+        </svg>
+      </div>
+    </div>
+
+    <!-- Small legend -->
+    <div class="mt-10 bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+      <h3 class="text-xl font-black text-slate-900 mb-3">Legend</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-6 rounded-full border-2 border-blue-600 bg-blue-50"></div>
+          <span>Use Case</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-6 h-6 rounded-full border-2 border-blue-700 bg-white"></div>
+          <span>Actor</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-0 border-t-2 border-dashed border-slate-700"></div>
+          <span>&lt;&lt;include&gt;&gt;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Drag-to-pan
+    (function () {
+      const viewport = document.getElementById("diagramViewport");
+      let isPanning = false;
+      let startX = 0, startY = 0;
+      let startScrollLeft = 0, startScrollTop = 0;
+      let activePointerId = null;
+
+      viewport.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        isPanning = true;
+        activePointerId = e.pointerId;
+        viewport.setPointerCapture(activePointerId);
+
+        viewport.classList.add("is-grabbing");
+        startX = e.clientX;
+        startY = e.clientY;
+        startScrollLeft = viewport.scrollLeft;
+        startScrollTop = viewport.scrollTop;
+
+        e.preventDefault();
+      });
+
+      viewport.addEventListener("pointermove", (e) => {
+        if (!isPanning || e.pointerId !== activePointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        viewport.scrollLeft = startScrollLeft - dx;
+        viewport.scrollTop  = startScrollTop - dy;
+        e.preventDefault();
+      });
+
+      function stopPan(e){
+        if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+        isPanning = false;
+        activePointerId = null;
+        viewport.classList.remove("is-grabbing");
+      }
+
+      viewport.addEventListener("pointerup", stopPan);
+      viewport.addEventListener("pointercancel", stopPan);
+      viewport.addEventListener("mouseleave", () => { if (isPanning) stopPan(); });
+    })();
+
+    // High-quality SVG -> PNG export (FULL diagram)
+    (function () {
+      const btn = document.getElementById("savePngBtn");
+      const svg = document.getElementById("useCaseSvg");
+
+      const EMBEDDED_SVG_CSS = `
+        svg { filter: drop-shadow(0 10px 18px rgba(2,6,23,0.10)); }
+        .actor { fill: #ffffff; stroke: #1d4ed8; stroke-width: 2.25; }
+        .usecase { fill: #eff6ff; stroke: #2563eb; stroke-width: 2.25; }
+        .association-line { stroke: #1e40af; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+        .flow-line { stroke: #2563eb; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.95; }
+        .include-line { stroke: #334155; stroke-dasharray: 7,7; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .system-boundary { fill: rgba(37, 99, 235, 0.03); stroke: rgba(37, 99, 235, 0.35); stroke-width: 2; }
+        .divider-line { stroke: rgba(2, 6, 23, 0.14); stroke-width: 2; }
+        text {
+          font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+          font-weight: 800;
+          fill: #0f172a;
+          text-anchor: middle;
+          dominant-baseline: middle;
+          paint-order: stroke;
+          stroke: rgba(255,255,255,0.7);
+          stroke-width: 2;
+        }
+        .actor-text { fill: #1e3a8a; font-size: 14px; font-weight: 900; stroke: none; }
+        .label-text { font-size: 12px; fill: #334155; font-style: italic; font-weight: 900; stroke: none; }
+        .title-text { font-size: 18px; font-weight: 900; fill: #1e3a8a; stroke: none; text-anchor: start; dominant-baseline: middle; }
+        .section-text { font-size: 14px; font-weight: 900; fill: #0f172a; stroke: none; text-anchor: start; dominant-baseline: middle; opacity: 0.9; }
+        .uc-main { font-size: 13px; stroke-width: 1; }
+        .uc-sub { font-size: 12px; stroke-width: 1; font-weight: 800; }
+        .arrowhead { fill: #1e40af; }
+      `;
+
+      function downloadBlob(blob, filename) {
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      async function exportSvgToPng() {
+        const bbox = svg.getBBox();
+        const PAD = 90;
+        const x = bbox.x - PAD;
+        const y = bbox.y - PAD;
+        const w = bbox.width + PAD * 2;
+        const h = bbox.height + PAD * 2;
+
+        const clone = svg.cloneNode(true);
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+        clone.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+        clone.setAttribute("width", String(w));
+        clone.setAttribute("height", String(h));
+
+        const NS = "http://www.w3.org/2000/svg";
+        const bg = document.createElementNS(NS, "rect");
+        bg.setAttribute("x", x);
+        bg.setAttribute("y", y);
+        bg.setAttribute("width", w);
+        bg.setAttribute("height", h);
+        bg.setAttribute("fill", "#ffffff");
+        clone.insertBefore(bg, clone.firstChild);
+
+        const style = document.createElementNS(NS, "style");
+        style.textContent = EMBEDDED_SVG_CSS;
+        clone.insertBefore(style, clone.firstChild.nextSibling);
+
+        const serializer = new XMLSerializer();
+        let svgText = serializer.serializeToString(clone);
+        svgText = '<?xml version="1.0" encoding="UTF-8"?>\n' + svgText;
+
+        const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.decoding = "async";
+
+        const SCALE = 3;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(w * SCALE);
+        canvas.height = Math.round(h * SCALE);
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = url;
+        });
+
+        ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        ctx.drawImage(img, 0, 0);
+
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob((blob) => {
+          if (!blob) { alert("Export failed: unable to create PNG."); return; }
+          const d = new Date();
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, "0");
+          const dd = String(d.getDate()).padStart(2, "0");
+          downloadBlob(blob, `student-teacher-use-case-${yyyy}-${mm}-${dd}.png`);
+        }, "image/png");
+      }
+
+      btn.addEventListener("click", () => {
+        btn.disabled = true;
+        btn.classList.add("opacity-80", "cursor-not-allowed");
+        exportSvgToPng()
+          .catch(() => alert("Export failed. Please try again."))
+          .finally(() => {
+            btn.disabled = false;
+            btn.classList.remove("opacity-80", "cursor-not-allowed");
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
